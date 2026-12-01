@@ -48,17 +48,36 @@ import androidx.core.graphics.drawable.toBitmap
 import com.berdik.letmedowngrade.ui.theme.APPTheme
 import com.berdik.letmedowngrade.utils.PrefManager
 import com.berdik.letmedowngrade.utils.XposedChecker
+import com.berdik.letmedowngrade.utils.XposedModuleState
 
 class MainActivity : ComponentActivity() {
 
+    private var contentComposed = false
     private lateinit var isHookSwitchOn: MutableState<Boolean>
     private lateinit var isSignatureBypassSwitchOn: MutableState<Boolean>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
-        setTheme(R.style.Theme_LetMeDowngrade)
         super.onCreate(savedInstanceState)
         PrefManager.loadPrefs()
+
+        XposedChecker.getStateLiveData().observe(this) { state ->
+            if (state == XposedModuleState.Enabled || state == XposedModuleState.Disabled) {
+                composeMainUiIfNeeded()
+            }
+        }
+        when (XposedChecker.getState()) {
+            XposedModuleState.Enabled, XposedModuleState.Disabled -> composeMainUiIfNeeded()
+            XposedModuleState.Unknown -> { }
+        }
+    }
+
+    private fun composeMainUiIfNeeded() {
+        if (contentComposed || isDestroyed) {
+            return
+        }
+        contentComposed = true
+
         isHookSwitchOn = mutableStateOf(PrefManager.isHookOn())
         isSignatureBypassSwitchOn = mutableStateOf(PrefManager.isSignatureBypassOn())
         PrefManager.getHookActiveAsLiveData().observe(this) { isActive ->
@@ -72,6 +91,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        setTheme(R.style.Theme_LetMeDowngrade)
         setContent {
             APPTheme {
                 Surface(

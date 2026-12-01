@@ -16,6 +16,7 @@ object PrefManager {
     private val signatureBypassActiveLiveData = MutableLiveData<Boolean>()
 
     fun loadPrefs() {
+        XposedChecker.scheduleDisableTimeoutIfNeeded()
         XposedServiceHelper.registerListener(object : XposedServiceHelper.OnServiceListener {
             override fun onServiceBind(service: XposedService) {
                 XposedChecker.flagAsEnabled()
