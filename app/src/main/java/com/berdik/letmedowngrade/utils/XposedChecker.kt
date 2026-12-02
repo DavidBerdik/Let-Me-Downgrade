@@ -6,73 +6,58 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 
-enum class XposedModuleState {
-    Unknown,
-    Enabled,
-    Disabled,
-}
-
+/**
+ * Compose-readable and LiveData-readable tri-state module readiness for the settings UI.
+ *
+ * Starts at [ModuleReadiness.Unknown] while [io.github.libxposed.service.XposedService] binding
+ * is in progress. [PrefManager.loadPrefs] calls [markReady] after remote preferences bind
+ * successfully, or [markNotActiveIfUnknown] when bind times out.
+ */
 class XposedChecker {
     companion object {
-        private const val DISABLE_TIMEOUT_MS = 1_000L
-
         private val mainHandler = Handler(Looper.getMainLooper())
-        private val moduleState = mutableStateOf(XposedModuleState.Unknown)
-        private val moduleStateLiveData = MutableLiveData(XposedModuleState.Unknown)
+        private val readinessState = mutableStateOf(ModuleReadiness.Unknown)
+        private val readinessLiveData = MutableLiveData(ModuleReadiness.Unknown)
 
-        @Volatile
-        private var disableTimeoutPosted = false
-        private var disableTimeoutRunnable: Runnable? = null
-
-        fun getStateLiveData(): LiveData<XposedModuleState> = moduleStateLiveData
-
-        fun getState(): XposedModuleState = moduleState.value
-
-        fun scheduleDisableTimeoutIfNeeded() {
-            if (disableTimeoutPosted) {
-                return
-            }
-            disableTimeoutPosted = true
-            val runnable = Runnable { flagAsDisabled() }
-            disableTimeoutRunnable = runnable
-            mainHandler.postDelayed(runnable, DISABLE_TIMEOUT_MS)
-        }
-
-        fun flagAsEnabled() {
-            cancelDisableTimeout()
+        fun markReady() {
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                applyState(XposedModuleState.Enabled)
+                applyReady()
             } else {
-                mainHandler.post { applyState(XposedModuleState.Enabled) }
+                mainHandler.post { applyReady() }
             }
         }
 
-        fun flagAsDisabled() {
+        fun markNotActiveIfUnknown() {
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                applyDisabledIfStillUnknown()
+                applyNotActiveIfUnknown()
             } else {
-                mainHandler.post { applyDisabledIfStillUnknown() }
+                mainHandler.post { applyNotActiveIfUnknown() }
             }
+        }
+
+        fun getReadiness(): ModuleReadiness {
+            return readinessState.value
         }
 
         fun isEnabled(): Boolean {
-            return moduleState.value == XposedModuleState.Enabled
+            return readinessState.value == ModuleReadiness.Ready
         }
 
-        private fun applyDisabledIfStillUnknown() {
-            if (moduleState.value == XposedModuleState.Unknown) {
-                applyState(XposedModuleState.Disabled)
+        fun getReadinessAsLiveData(): LiveData<ModuleReadiness> {
+            return readinessLiveData
+        }
+
+        private fun applyReady() {
+            readinessState.value = ModuleReadiness.Ready
+            readinessLiveData.value = ModuleReadiness.Ready
+        }
+
+        private fun applyNotActiveIfUnknown() {
+            if (readinessState.value != ModuleReadiness.Unknown) {
+                return
             }
-        }
-
-        private fun applyState(state: XposedModuleState) {
-            moduleState.value = state
-            moduleStateLiveData.value = state
-        }
-
-        private fun cancelDisableTimeout() {
-            disableTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
-            disableTimeoutRunnable = null
+            readinessState.value = ModuleReadiness.NotActive
+            readinessLiveData.value = ModuleReadiness.NotActive
         }
     }
 }

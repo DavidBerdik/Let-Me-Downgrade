@@ -2,7 +2,8 @@
 <resources>
     <style name="Theme.LetMeDowngrade" parent="android:Theme.Material.Light.NoActionBar" />
 
-    <style name="SplashTheme" parent="Theme.LetMeDowngrade">
-        <item name="android:windowBackground">@drawable/splash_background</item>
+    <style name="SplashTheme" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background_color</item>
+        <item name="postSplashScreenTheme">@style/Theme.LetMeDowngrade</item>
     </style>
 </resources>

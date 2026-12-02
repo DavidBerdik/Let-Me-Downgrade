@@ -2,6 +2,8 @@ package com.berdik.letmedowngrade.utils
 
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import androidx.lifecycle.MutableLiveData
 import com.berdik.letmedowngrade.BuildConfig
 import io.github.libxposed.service.XposedService
@@ -10,25 +12,51 @@ import io.github.libxposed.service.XposedServiceHelper
 object PrefManager {
     private const val HOOK_ACTIVE_KEY = "hookActive"
     private const val SIGNATURE_BYPASS_ACTIVE_KEY = "signatureBypassActive"
+    private const val BIND_TIMEOUT_MS = 1500L
 
     private var prefs: SharedPreferences? = null
     private val hookActiveLiveData = MutableLiveData<Boolean>()
     private val signatureBypassActiveLiveData = MutableLiveData<Boolean>()
+    private var serviceListenerRegistered = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var bindTimeoutRunnable: Runnable? = null
 
     fun loadPrefs() {
-        XposedChecker.scheduleDisableTimeoutIfNeeded()
+        if (serviceListenerRegistered) {
+            return
+        }
+        serviceListenerRegistered = true
+        scheduleBindTimeout()
         XposedServiceHelper.registerListener(object : XposedServiceHelper.OnServiceListener {
             override fun onServiceBind(service: XposedService) {
-                XposedChecker.flagAsEnabled()
                 prefs = service.getRemotePreferences(BuildConfig.APPLICATION_ID)
-                hookActiveLiveData.postValue(prefs!!.getBoolean(HOOK_ACTIVE_KEY, false))
-                signatureBypassActiveLiveData.postValue(
-                    prefs!!.getBoolean(SIGNATURE_BYPASS_ACTIVE_KEY, false)
-                )
+                val hookActive = prefs!!.getBoolean(HOOK_ACTIVE_KEY, false)
+                val signatureBypassActive = prefs!!.getBoolean(SIGNATURE_BYPASS_ACTIVE_KEY, false)
+                mainHandler.post {
+                    cancelBindTimeout()
+                    hookActiveLiveData.value = hookActive
+                    signatureBypassActiveLiveData.value = signatureBypassActive
+                    XposedChecker.markReady()
+                }
             }
 
             override fun onServiceDied(service: XposedService) {}
         })
+    }
+
+    private fun scheduleBindTimeout() {
+        cancelBindTimeout()
+        val runnable = Runnable {
+            bindTimeoutRunnable = null
+            XposedChecker.markNotActiveIfUnknown()
+        }
+        bindTimeoutRunnable = runnable
+        mainHandler.postDelayed(runnable, BIND_TIMEOUT_MS)
+    }
+
+    private fun cancelBindTimeout() {
+        bindTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        bindTimeoutRunnable = null
     }
 
     fun isHookOn(): Boolean {

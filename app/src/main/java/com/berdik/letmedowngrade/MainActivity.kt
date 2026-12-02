@@ -31,7 +31,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -45,38 +47,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.berdik.letmedowngrade.ui.theme.APPTheme
+import com.berdik.letmedowngrade.utils.ModuleReadiness
 import com.berdik.letmedowngrade.utils.PrefManager
 import com.berdik.letmedowngrade.utils.XposedChecker
-import com.berdik.letmedowngrade.utils.XposedModuleState
 
 class MainActivity : ComponentActivity() {
 
-    private var contentComposed = false
+    private var moduleReadiness by mutableStateOf(ModuleReadiness.Unknown)
     private lateinit var isHookSwitchOn: MutableState<Boolean>
     private lateinit var isSignatureBypassSwitchOn: MutableState<Boolean>
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        PrefManager.loadPrefs()
 
-        XposedChecker.getStateLiveData().observe(this) { state ->
-            if (state == XposedModuleState.Enabled || state == XposedModuleState.Disabled) {
-                composeMainUiIfNeeded()
-            }
-        }
-        when (XposedChecker.getState()) {
-            XposedModuleState.Enabled, XposedModuleState.Disabled -> composeMainUiIfNeeded()
-            XposedModuleState.Unknown -> { }
-        }
-    }
+        moduleReadiness = XposedChecker.getReadiness()
 
-    private fun composeMainUiIfNeeded() {
-        if (contentComposed || isDestroyed) {
-            return
+        splashScreen.setKeepOnScreenCondition {
+            moduleReadiness == ModuleReadiness.Unknown
         }
-        contentComposed = true
+
+        XposedChecker.getReadinessAsLiveData().observe(this) { readiness ->
+            readiness?.let { moduleReadiness = it }
+        }
 
         isHookSwitchOn = mutableStateOf(PrefManager.isHookOn())
         isSignatureBypassSwitchOn = mutableStateOf(PrefManager.isSignatureBypassOn())
@@ -91,7 +87,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        setTheme(R.style.Theme_LetMeDowngrade)
         setContent {
             APPTheme {
                 Surface(
@@ -141,13 +136,39 @@ class MainActivity : ComponentActivity() {
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 horizontalAlignment = Alignment.Start
             ) {
-                StatusCard(isHookSwitchOn, isSignatureBypassSwitchOn)
+                StatusCard(
+                    moduleReadiness = moduleReadiness,
+                    isHookSwitchOn = isHookSwitchOn,
+                    isSignatureBypassSwitchOn = isSignatureBypassSwitchOn
+                )
             }
         }
     }
 
     @Composable
     fun StatusCard(
+        moduleReadiness: ModuleReadiness,
+        isHookSwitchOn: MutableState<Boolean>,
+        isSignatureBypassSwitchOn: MutableState<Boolean>
+    ) {
+        when (moduleReadiness) {
+            ModuleReadiness.Unknown -> Unit
+            ModuleReadiness.Ready -> StatusCardContent(
+                ready = true,
+                isHookSwitchOn = isHookSwitchOn,
+                isSignatureBypassSwitchOn = isSignatureBypassSwitchOn
+            )
+            ModuleReadiness.NotActive -> StatusCardContent(
+                ready = false,
+                isHookSwitchOn = isHookSwitchOn,
+                isSignatureBypassSwitchOn = isSignatureBypassSwitchOn
+            )
+        }
+    }
+
+    @Composable
+    private fun StatusCardContent(
+        ready: Boolean,
         isHookSwitchOn: MutableState<Boolean>,
         isSignatureBypassSwitchOn: MutableState<Boolean>
     ) {
@@ -157,7 +178,7 @@ class MainActivity : ComponentActivity() {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (XposedChecker.isEnabled()) {
+                    if (ready) {
                         Icon(
                             painterResource(R.drawable.checklist_24),
                             contentDescription = stringResource(R.string.status_icon_content_description)
@@ -175,7 +196,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                if (!XposedChecker.isEnabled()) {
+                if (!ready) {
                     Text(
                         text = stringResource(R.string.module_disabled),
                         fontSize = 20.sp,

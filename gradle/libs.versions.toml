@@ -8,6 +8,7 @@ activity-compose = "1.13.0"
 appcompat = "1.8.0"
 compose = "1.13.0"
 compose-material3 = "1.5.0"
+core-splashscreen = "1.2.0"
 
 [libraries]
 activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
@@ -18,6 +19,7 @@ compose-material3 = { module = "androidx.compose.material3:material3", version.r
 compose-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
 libxposed-api = { group = "io.github.libxposed", name = "api", version.ref = "xposed-api" }
 libxposed-service = { group = "io.github.libxposed", name = "service", version.ref = "xposed-service" }
+core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "core-splashscreen" }
 
 [plugins]
 agp-app = { id = "com.android.application", version.ref = "agp" }
