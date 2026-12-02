@@ -67,6 +67,7 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.activity.compose)
     implementation(libs.appcompat)
+    implementation(libs.core.splashscreen)
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.libxposed.service)
