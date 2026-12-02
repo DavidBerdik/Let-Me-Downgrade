@@ -53,11 +53,10 @@ class XposedChecker {
         }
 
         private fun applyNotActiveIfUnknown() {
-            if (readinessState.value != ModuleReadiness.Unknown) {
-                return
+            if (readinessState.value == ModuleReadiness.Unknown) {
+                readinessState.value = ModuleReadiness.NotActive
+                readinessLiveData.value = ModuleReadiness.NotActive
             }
-            readinessState.value = ModuleReadiness.NotActive
-            readinessLiveData.value = ModuleReadiness.NotActive
         }
     }
 }
