@@ -32,20 +32,18 @@ class PackageManagerServiceHooker {
         }
 
         fun createCheckDowngradeHooker(module: XposedModule): XposedInterface.Hooker =
-            object : XposedInterface.Hooker {
-                override fun intercept(chain: XposedInterface.Chain): Any? {
-                    val prefs = module.getRemotePreferences(BuildConfig.APPLICATION_ID)
-                    val isHookActive = prefs.getBoolean("hookActive", false)
-                    val packageName =
-                        XposedHelpers.getObjectField(chain.args.last(), "packageName") as String
+            XposedInterface.Hooker { chain ->
+                val prefs = module.getRemotePreferences(BuildConfig.APPLICATION_ID)
+                val isHookActive = prefs.getBoolean("hookActive", false)
+                val packageName =
+                    XposedHelpers.getObjectField(chain.args.last(), "packageName") as String
 
-                    return if (isHookActive) {
-                        module.log(Log.INFO, TAG, "Blocked downgrade check on package: $packageName")
-                        null
-                    } else {
-                        module.log(Log.INFO, TAG, "Allowed downgrade check on package: $packageName")
-                        chain.proceed()
-                    }
+                if (isHookActive) {
+                    module.log(Log.INFO, TAG, "Blocked downgrade check on package: $packageName")
+                    null
+                } else {
+                    module.log(Log.INFO, TAG, "Allowed downgrade check on package: $packageName")
+                    chain.proceed()
                 }
             }
 

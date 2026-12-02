@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData
 import com.berdik.letmedowngrade.BuildConfig
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
+import androidx.core.content.edit
 
 object PrefManager {
     private const val HOOK_ACTIVE_KEY = "hookActive"
@@ -90,7 +91,7 @@ object PrefManager {
     private fun setHookState(prefVal: Boolean) {
         if (XposedChecker.isEnabled() && prefs != null) {
             hookActiveLiveData.value = prefVal
-            prefs!!.edit().putBoolean(HOOK_ACTIVE_KEY, prefVal).commit()
+            prefs!!.edit(commit = true) { putBoolean(HOOK_ACTIVE_KEY, prefVal) }
         }
     }
 
@@ -98,7 +99,7 @@ object PrefManager {
     private fun setSignatureBypassState(prefVal: Boolean) {
         if (XposedChecker.isEnabled() && prefs != null) {
             signatureBypassActiveLiveData.value = prefVal
-            prefs!!.edit().putBoolean(SIGNATURE_BYPASS_ACTIVE_KEY, prefVal).commit()
+            prefs!!.edit(commit = true) { putBoolean(SIGNATURE_BYPASS_ACTIVE_KEY, prefVal) }
         }
     }
 

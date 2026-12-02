@@ -7,16 +7,11 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.HotReloadedParam
 import io.github.libxposed.api.XposedModuleInterface.HotReloadingParam
-import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
 
 const val TAG = "Let Me Downgrade"
 
 class LetMeDowngrade : XposedModule() {
-    override fun onModuleLoaded(param: ModuleLoadedParam) {
-        super.onModuleLoaded(param)
-    }
-
     override fun onSystemServerStarting(param: SystemServerStartingParam) {
         super.onSystemServerStarting(param)
 
