@@ -22,26 +22,25 @@ object PrefManager {
     private var bindTimeoutRunnable: Runnable? = null
 
     fun loadPrefs() {
-        if (serviceListenerRegistered) {
-            return
-        }
-        serviceListenerRegistered = true
-        scheduleBindTimeout()
-        XposedServiceHelper.registerListener(object : XposedServiceHelper.OnServiceListener {
-            override fun onServiceBind(service: XposedService) {
-                prefs = service.getRemotePreferences(BuildConfig.APPLICATION_ID)
-                val hookActive = prefs!!.getBoolean(HOOK_ACTIVE_KEY, false)
-                val signatureBypassActive = prefs!!.getBoolean(SIGNATURE_BYPASS_ACTIVE_KEY, false)
-                mainHandler.post {
-                    cancelBindTimeout()
-                    hookActiveLiveData.value = hookActive
-                    signatureBypassActiveLiveData.value = signatureBypassActive
-                    XposedChecker.markReady()
+        if (!serviceListenerRegistered) {
+            serviceListenerRegistered = true
+            scheduleBindTimeout()
+            XposedServiceHelper.registerListener(object : XposedServiceHelper.OnServiceListener {
+                override fun onServiceBind(service: XposedService) {
+                    prefs = service.getRemotePreferences(BuildConfig.APPLICATION_ID)
+                    val hookActive = prefs!!.getBoolean(HOOK_ACTIVE_KEY, false)
+                    val signatureBypassActive = prefs!!.getBoolean(SIGNATURE_BYPASS_ACTIVE_KEY, false)
+                    mainHandler.post {
+                        cancelBindTimeout()
+                        hookActiveLiveData.value = hookActive
+                        signatureBypassActiveLiveData.value = signatureBypassActive
+                        XposedChecker.markReady()
+                    }
                 }
-            }
 
-            override fun onServiceDied(service: XposedService) {}
-        })
+                override fun onServiceDied(service: XposedService) {}
+            })
+        }
     }
 
     private fun scheduleBindTimeout() {
