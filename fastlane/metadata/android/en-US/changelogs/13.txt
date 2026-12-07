@@ -1,0 +1,1 @@
+This release fixes a UI race on cold start that could briefly show the wrong module status on the Status card before the correct enabled or disabled state appeared.
