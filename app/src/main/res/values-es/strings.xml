@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Let Me Downgrade</string>
+    <string name="xposed_description">Añade compatibilidad para instalar versiones anteriores de aplicaciones y permitir actualizaciones cuando la firma del APK no coincide con la de la aplicación instalada, en Android 12 a 17.</string>
+    <string name="tile_label">Versiones anteriores de apps</string>
+    <string name="signature_tile_label">Firma de actualización no coincidente</string>
+    <string name="status_title">Estado</string>
+    <string name="status_icon_content_description">Estado</string>
+    <string name="error_icon_content_description">Error</string>
+    <string name="module_disabled">Let Me Downgrade no está activado. Actívalo en LSPosed Manager, reinicia el dispositivo e inténtalo de nuevo.</string>
+    <string name="downgrade_status_enabled">Instalar versiones anteriores permitido</string>
+    <string name="downgrade_status_disabled">Instalar versiones anteriores bloqueado</string>
+    <string name="signature_status_enabled">Firma de actualización no coincidente permitida</string>
+    <string name="signature_status_disabled">Firma de actualización no coincidente bloqueada</string>
+</resources>
