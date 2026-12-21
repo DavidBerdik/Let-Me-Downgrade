@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Let Me Downgrade</string>
+    <string name="xposed_description">إضافة دعم لخفض إصدار التطبيقات والسماح بتحديثها عند عدم تطابق توقيع ملف APK مع التطبيق المثبّت، على أندرويد 12 حتى 17.</string>
+    <string name="tile_label">خفض إصدار التطبيقات</string>
+    <string name="signature_tile_label">عدم تطابق توقيع التحديث</string>
+    <string name="status_title">الحالة</string>
+    <string name="status_icon_content_description">الحالة</string>
+    <string name="error_icon_content_description">خطأ</string>
+    <string name="module_disabled">لم يتم تفعيل Let Me Downgrade. يرجى تفعيله من LSPosed Manager ثم إعادة تشغيل الجهاز والمحاولة مرة أخرى.</string>
+    <string name="downgrade_status_enabled">خفض إصدار التطبيقات مسموح</string>
+    <string name="downgrade_status_disabled">خفض إصدار التطبيقات محظور</string>
+    <string name="signature_status_enabled">عدم تطابق توقيع التحديث مسموح</string>
+    <string name="signature_status_disabled">عدم تطابق توقيع التحديث محظور</string>
+</resources>
